@@ -32,7 +32,8 @@ import {
 import { Helmet } from "react-helmet-async";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { HeroVideoCommandCenter } from "@/components/hero/HeroVideoCommandCenter";
+import { AtomestSpatialScene, SPATIAL_NODES } from "@/components/three/AtomestSpatialScene";
+import { SpatialCard } from "@/components/ui/SpatialCard";
 import { PinnedCapabilitiesShowcase } from "@/components/home/PinnedCapabilitiesShowcase";
 import { PinnedWorkflowConduit } from "@/components/home/PinnedWorkflowConduit";
 import { motion, AnimatePresence } from "motion/react";
@@ -180,122 +181,13 @@ const whyAtomest = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Animated background nodes (hero ecosystem visual)                  */
-/* ------------------------------------------------------------------ */
-
-const NODE_COUNT = 14;
-
-function HeroEcosystem() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !ref.current) return;
-
-    const prefersReduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const container = ref.current;
-    const rect = container.getBoundingClientRect();
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    const radiusX = rect.width * 0.42;
-    const radiusY = rect.height * 0.42;
-
-    // Clear any existing nodes
-    container.innerHTML = "";
-
-    const colors = [
-      "rgba(79, 70, 229, 0.35)",   // indigo
-      "rgba(59, 130, 246, 0.25)",  // blue
-      "rgba(16, 185, 129, 0.2)",   // emerald
-      "rgba(139, 92, 246, 0.2)",   // violet
-    ];
-
-    const nodes: HTMLDivElement[] = [];
-
-    for (let i = 0; i < NODE_COUNT; i++) {
-      const angle = (i / NODE_COUNT) * Math.PI * 2;
-      const x = cx + Math.cos(angle) * radiusX;
-      const y = cy + Math.sin(angle) * radiusY;
-      const size = 10 + Math.random() * 26;
-      const color = colors[i % colors.length];
-
-      const node = document.createElement("div");
-      node.className = "absolute rounded-full pointer-events-none select-none";
-      node.style.left = `${x - size / 2}px`;
-      node.style.top = `${y - size / 2}px`;
-      node.style.width = `${size}px`;
-      node.style.height = `${size}px`;
-      node.style.background = color;
-      node.style.filter = "blur(14px)";
-      node.style.opacity = "0";
-      container.appendChild(node);
-      nodes.push(node);
-
-      // Connecting line to center (subtle)
-      const line = document.createElement("div");
-      line.className = "absolute pointer-events-none select-none";
-      line.style.left = `${cx}px`;
-      line.style.top = `${cy}px`;
-      line.style.width = "1px";
-      line.style.height = "1px";
-      line.style.background = "linear-gradient(to bottom right, rgba(79,70,229,0.12), transparent)";
-      line.style.transformOrigin = "0 0";
-      line.style.transform = `rotate(${angle}rad) translateX(-1px)`;
-      container.appendChild(line);
-    }
-
-    if (prefersReduced) {
-      nodes.forEach((n) => {
-        n.style.opacity = "0.35";
-        n.style.transition = "none";
-      });
-      return;
-    }
-
-    // Staggered float animation
-    const tl = gsap.timeline({ repeat: -1, yoyo: true, ease: "sine.inOut" });
-    nodes.forEach((node, i) => {
-      const floatY = -12 - Math.random() * 14;
-      const floatX = -6 + Math.random() * 12;
-      tl.to(
-        node,
-        {
-          y: floatY,
-          x: floatX,
-          opacity: 0.45,
-          duration: 3 + Math.random() * 3,
-          delay: i * 0.12,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        },
-        0
-      );
-    });
-
-    return () => {
-      tl.kill();
-    };
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className="absolute inset-0 -z-10 overflow-hidden pointer-events-none"
-      aria-hidden="true"
-    />
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Home                                                               */
 /* ------------------------------------------------------------------ */
 
 export default function Home() {
   const [location] = useLocation();
-  const heroRef = useRef<HTMLDivElement>(null);
+  const [activeSpatialNode, setActiveSpatialNode] = useState(0);
+  const [activePartnerIdx, setActivePartnerIdx] = useState(0);
 
   const isActive = (path: string) => {
     if (path === "/") return location === "/";
@@ -390,122 +282,198 @@ export default function Home() {
         />
       </Helmet>
 
-      <div className="min-h-screen bg-slate-950 text-slate-50 relative selection:bg-indigo-500/30">
+      <div className="min-h-screen bg-[#050507] text-[#F5F4F0] relative selection:bg-indigo-500/30">
         <Navbar />
 
-        {/* ============================ HERO ============================ */}
-        <section className="relative overflow-hidden pt-28 sm:pt-36 pb-20 sm:pb-28 border-b border-slate-800/60">
-          <HeroEcosystem />
-          <div className="atomest-container relative z-10">
-            {/* Centered Hero Header */}
-            <div className="max-w-4xl mx-auto text-center space-y-6 mb-12 sm:mb-16">
-              <div className="hero-reveal atomest-eyebrow inline-flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                <span className="atomest-eyebrow-text">Intelligent Business Systems Studio</span>
-              </div>
+        {/* ============================ 3D SPATIAL HERO ============================ */}
+        <section className="relative overflow-hidden min-h-[94vh] flex flex-col justify-between pt-28 pb-12 sm:pt-36 sm:pb-16 border-b border-white/[0.06]">
+          {/* Interactive Three.js WebGL GLSL + Bloom Kinetic Core */}
+          <div className="absolute inset-0 z-0 pointer-events-auto">
+            <AtomestSpatialScene
+              className="w-full h-full"
+              interactive
+              activeIndex={activeSpatialNode}
+              onSelectNode={setActiveSpatialNode}
+            />
+          </div>
 
-              <h1 className="hero-reveal atomest-section-title text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05] text-balance">
-                Your business.{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-indigo-400">
-                  On intelligent autopilot.
+          {/* Legibility gradient over left editorial column */}
+          <div
+            className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(ellipse_70%_80%_at_22%_48%,rgba(5,5,7,0.88)_0%,rgba(5,5,7,0.32)_58%,rgba(5,5,7,0.72)_100%)]"
+            aria-hidden="true"
+          />
+
+          <div className="atomest-container relative z-10 my-auto">
+            <div className="max-w-2xl space-y-7">
+              <p className="hero-reveal font-mono text-xs text-zinc-400 tracking-wide">
+                Atomest Studio — Autonomous Business Systems
+              </p>
+
+              <h1 className="hero-reveal font-display text-[2.35rem] sm:text-6xl lg:text-[5.25rem] font-extrabold tracking-[-0.04em] leading-[0.98] text-[#F5F4F0]">
+                Automate the work.
+                <br />
+                <span className="font-serif italic font-normal text-[#E2D9C8]">
+                  Keep the craft.
                 </span>
               </h1>
 
-              <p className="hero-reveal text-base sm:text-xl text-slate-300 leading-relaxed max-w-2xl mx-auto">
-                We build intelligent systems that connect AI agents, business tools, and automated workflows to make your business operate faster, capture every lead, and eliminate manual drag.
+              <p className="hero-reveal text-base sm:text-lg text-zinc-300 leading-relaxed max-w-lg">
+                We architect AI voice agents, lead qualification engines, and deterministic workflows that run quietly behind the tools you already use.
               </p>
 
-              <div className="hero-reveal flex flex-wrap items-center justify-center gap-4 pt-2">
+              <div className="hero-reveal flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   href="/contact?solution=combined"
-                  className="atomest-btn-primary atomest-btn-lg inline-flex items-center gap-2 shadow-[0_0_30px_rgba(99,102,241,0.35)]"
+                  className="px-7 py-3.5 rounded-xl bg-[#F5F4F0] text-[#050507] hover:bg-[#E2D9C8] font-display font-bold text-sm inline-flex items-center gap-2.5 transition-all duration-300 shadow-[0_12px_40px_-10px_rgba(245,244,240,0.28)]"
                 >
                   <span>Book a Discovery Call</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/services"
-                  className="atomest-btn-secondary atomest-btn-lg inline-flex items-center gap-2"
+                  className="px-7 py-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.12] text-[#F5F4F0] font-display font-semibold text-sm inline-flex items-center gap-2 transition-all duration-300 backdrop-blur-md"
                 >
-                  <span>Explore 4 Core Capabilities</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Explore Systems</span>
                 </Link>
               </div>
-
-              {/* 4 Capabilities telemetry strip */}
-              <div className="hero-reveal pt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-mono text-slate-400">
-                {[
-                  { dot: "bg-violet-400", label: "01. AI Agents" },
-                  { dot: "bg-blue-400", label: "02. Lead Gen & Sales" },
-                  { dot: "bg-indigo-400", label: "03. Workflow Automation" },
-                  { dot: "bg-emerald-400", label: "04. Integrations & BI" },
-                ].map((item) => (
-                  <span
-                    key={item.label}
-                    className="px-3 py-1 rounded-full bg-slate-900/80 border border-slate-800 text-slate-300 flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${item.dot} shrink-0`} />
-                    {item.label}
-                  </span>
-                ))}
-              </div>
             </div>
+          </div>
 
-            {/* Cinematic Command Center Hero Visual with 3D Scroll Perspective */}
-            <div className="hero-visual hero-3d-stage max-w-5xl mx-auto [perspective:1400px]">
-              <div className="hero-deck-viewport will-change-transform transform-gpu">
-                <HeroVideoCommandCenter />
-              </div>
+          {/* Bottom Interactive 3D Node Telemetry Dock */}
+          <div className="atomest-container relative z-10 pt-10">
+            <div className="hero-reveal grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 pt-6 border-t border-white/[0.08]">
+              {SPATIAL_NODES.map((node, idx) => {
+                const isSelected = activeSpatialNode === idx;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => setActiveSpatialNode(idx)}
+                    onMouseEnter={() => setActiveSpatialNode(idx)}
+                    className={`text-left px-4 py-3 rounded-xl border transition-all duration-300 backdrop-blur-md ${
+                      isSelected
+                        ? "bg-white/[0.07] border-white/[0.2] text-[#F5F4F0]"
+                        : "bg-[#050507]/55 border-white/[0.06] text-zinc-400 hover:border-white/[0.14] hover:text-zinc-200"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="font-mono text-[10px] text-zinc-500">0{idx + 1}</span>
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                          isSelected ? "bg-indigo-400" : "bg-zinc-700"
+                        }`}
+                      />
+                    </div>
+                    <div className="font-display font-bold text-xs sm:text-sm truncate">
+                      {node.label}
+                    </div>
+                    <div className="font-mono text-[11px] text-zinc-400 truncate mt-0.5">
+                      {node.metric}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* ============================ WHO WE HELP ============================ */}
-        <section className="atomest-section bg-slate-900/40 border-b border-slate-800/60 reveal-section">
+        {/* ============================ ASYMMETRIC PARTNER INDEX ============================ */}
+        <section className="atomest-section bg-[#08090E] border-b border-white/[0.06] reveal-section">
           <div className="atomest-container">
-            <div className="max-w-3xl mb-14">
-              <div className="atomest-eyebrow mb-3">
-                <Users className="w-3.5 h-3.5 text-blue-400" />
-                <span className="atomest-eyebrow-text">Who We Help</span>
-              </div>
-              <h2 className="atomest-section-title text-3xl sm:text-5xl font-extrabold tracking-tight mb-6 text-balance">
-                Built for ambitious businesses of every size.
-              </h2>
-              <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
-                Whether you are a solo operator saving ten hours a week or an established service business modernising its presence, we deliver practical, reliable solutions.
-              </p>
-            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+              {/* Left: Editorial Heading & Interactive Segment List */}
+              <div className="lg:col-span-6 space-y-8">
+                <div className="space-y-4">
+                  <p className="font-mono text-xs text-zinc-400">Who we partner with</p>
+                  <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F4F0] text-balance">
+                    Built for operators who value leverage.
+                  </h2>
+                </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {whoWeHelp.map((group, idx) => {
-                const Icon = group.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="reveal-item p-6 sm:p-8 rounded-2xl border border-slate-800 bg-slate-900 flex flex-col justify-between group transition-all duration-300 hover:border-indigo-500/40"
-                  >
-                    <div>
-                      <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-800 flex items-center justify-center text-blue-400 group-hover:bg-blue-500 group-hover:text-white transition-colors mb-4">
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <h3 className="font-display font-bold text-lg text-slate-50 mb-2.5">
-                        {group.title}
-                      </h3>
-                      <p className="text-sm sm:text-base text-slate-400 leading-relaxed mb-5">
-                        {group.description}
-                      </p>
-                    </div>
-                    <div className="space-y-2 pt-5 border-t border-slate-800/60">
-                      {group.benefits.map((b, bIdx) => (
-                        <div key={bIdx} className="flex items-center gap-2.5 text-xs text-indigo-300">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                          <span>{b}</span>
+                <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                  {whoWeHelp.map((group, idx) => {
+                    const isSelected = activePartnerIdx === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActivePartnerIdx(idx)}
+                        onMouseEnter={() => setActivePartnerIdx(idx)}
+                        className="w-full py-5 flex items-center justify-between gap-4 text-left group transition-colors"
+                      >
+                        <div className="flex items-center gap-4">
+                          <span className="font-mono text-xs text-zinc-500">0{idx + 1}</span>
+                          <span
+                            className={`font-display text-lg sm:text-xl font-bold transition-colors ${
+                              isSelected ? "text-[#F5F4F0]" : "text-zinc-400 group-hover:text-zinc-200"
+                            }`}
+                          >
+                            {group.title}
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
+                        <ArrowRight
+                          className={`w-4 h-4 shrink-0 transition-all duration-300 ${
+                            isSelected
+                              ? "text-[#E2D9C8] translate-x-0 opacity-100"
+                              : "text-zinc-600 -translate-x-2 opacity-0 group-hover:opacity-60 group-hover:translate-x-0"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right: Live Selected Segment Architectural Brief */}
+              <div className="lg:col-span-6 lg:sticky lg:top-28">
+                {(() => {
+                  const selected = whoWeHelp[activePartnerIdx] || whoWeHelp[0];
+                  const Icon = selected.icon;
+                  return (
+                    <SpatialCard className="p-8 sm:p-10 space-y-8">
+                      <div className="flex items-center justify-between">
+                        <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#E2D9C8]">
+                          <Icon className="w-6 h-6" />
+                        </div>
+                        <span className="font-mono text-xs text-zinc-500">
+                          Segment 0{activePartnerIdx + 1} / 04
+                        </span>
+                      </div>
+
+                      <div className="space-y-4">
+                        <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#F5F4F0]">
+                          {selected.title}
+                        </h3>
+                        <p className="text-base text-zinc-300 leading-relaxed">
+                          {selected.description}
+                        </p>
+                      </div>
+
+                      <div className="space-y-3 pt-6 border-t border-white/[0.08]">
+                        <div className="font-mono text-[11px] text-zinc-500">
+                          Operational Outcomes
+                        </div>
+                        {selected.benefits.map((b, bIdx) => (
+                          <div key={bIdx} className="flex items-center gap-3 text-sm text-zinc-200">
+                            <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0" />
+                            <span>{b}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="pt-2">
+                        <Link
+                          href="/contact?solution=combined"
+                          className="inline-flex items-center gap-2 text-xs font-mono text-[#E2D9C8] hover:text-white transition-colors"
+                        >
+                          <span>Scope a system for {selected.title}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </SpatialCard>
+                  );
+                })()}
+              </div>
             </div>
           </div>
         </section>
@@ -516,47 +484,60 @@ export default function Home() {
         {/* ============================ PINNED SIGNATURE WORKFLOW CONDUIT ============================ */}
         <PinnedWorkflowConduit />
 
-        {/* ============================ INDUSTRIES ============================ */}
-        <section className="atomest-section bg-slate-900/40 border-b border-slate-800/60 reveal-section">
+        {/* ============================ TRADE MATRIX (INDUSTRIES) ============================ */}
+        <section className="atomest-section bg-[#08090E] border-b border-white/[0.06] reveal-section">
           <div className="atomest-container">
-            <div className="max-w-3xl mb-14">
-              <div className="atomest-eyebrow mb-3">
-                <Building className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="atomest-eyebrow-text">Industries</span>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+              <div className="max-w-2xl space-y-4">
+                <p className="font-mono text-xs text-zinc-400">Domain specialization</p>
+                <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F4F0] text-balance">
+                  Automation shaped around your trade.
+                </h2>
               </div>
-              <h2 className="atomest-section-title text-3xl sm:text-5xl font-extrabold tracking-tight mb-6 text-balance">
-                Automation that fits your trade.
-              </h2>
-              <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
-                We understand the operational bottlenecks of service businesses — and where automation delivers measurable time savings.
+              <p className="text-sm sm:text-base text-zinc-400 max-w-sm leading-relaxed">
+                Built around the exact operational bottlenecks where missed calls and slow follow-up cost revenue.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
               {industries.map((ind, idx) => {
                 const Icon = ind.icon;
                 return (
                   <div
                     key={idx}
-                    className="reveal-item p-6 sm:p-8 rounded-2xl border border-slate-800 bg-slate-900 flex flex-col group transition-all duration-300 hover:border-emerald-500/40"
+                    className="reveal-item py-7 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start lg:items-center group hover:bg-white/[0.015] transition-colors px-2 sm:px-4 -mx-2 sm:-mx-4 rounded-xl"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-display font-bold text-lg text-slate-50 mb-2">
-                      {ind.title}
-                    </h3>
-                    <div className="space-y-3 flex-1">
-                      <div className="text-sm sm:text-base text-slate-400 leading-relaxed font-medium">
-                        {ind.problem}
+                    <div className="lg:col-span-3 flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#E2D9C8] shrink-0">
+                        <Icon className="w-5 h-5" />
                       </div>
-                      <div className="text-xs text-slate-500 leading-relaxed">
-                        {ind.solution}
-                      </div>
+                      <h3 className="font-display font-bold text-xl text-[#F5F4F0]">
+                        {ind.title}
+                      </h3>
                     </div>
-                    <div className="mt-auto pt-4 border-t border-slate-800/60 flex items-center gap-1.5 text-[10px] font-mono text-emerald-400">
-                      <span>Explore {ind.title}</span>
-                      <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform group-hover:text-emerald-400" />
+
+                    <div className="lg:col-span-4 text-sm text-zinc-400 leading-relaxed">
+                      <span className="font-mono text-[10px] text-zinc-500 block mb-1">
+                        Bottleneck
+                      </span>
+                      {ind.problem}
+                    </div>
+
+                    <div className="lg:col-span-4 text-sm text-zinc-200 leading-relaxed">
+                      <span className="font-mono text-[10px] text-indigo-400 block mb-1">
+                        Deployed System
+                      </span>
+                      {ind.solution}
+                    </div>
+
+                    <div className="lg:col-span-1 flex lg:justify-end">
+                      <Link
+                        href="/contact"
+                        aria-label={`Explore ${ind.title} automation`}
+                        className="w-9 h-9 rounded-lg border border-white/[0.1] flex items-center justify-center text-zinc-400 group-hover:text-[#F5F4F0] group-hover:border-white/[0.25] transition-colors"
+                      >
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                      </Link>
                     </div>
                   </div>
                 );
@@ -611,70 +592,60 @@ export default function Home() {
         </section>
 
         {/* ============================ WHY ATOMEST ============================ */}
-        <section className="atomest-section reveal-section">
+        <section className="atomest-section bg-[#050507] reveal-section">
           <div className="atomest-container">
-            <div className="max-w-3xl mb-14 text-center">
-              <div className="atomest-eyebrow mx-auto mb-3">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                <span className="atomest-eyebrow-text">Why Atomest</span>
-              </div>
-              <h2 className="atomest-section-title text-3xl sm:text-5xl font-extrabold tracking-tight mb-8">
+            <div className="max-w-3xl mb-14 mx-auto text-center space-y-4">
+              <p className="font-mono text-xs text-zinc-400">Engineering standard</p>
+              <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F4F0]">
                 Built differently, by design.
               </h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {whyAtomest.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="reveal-item p-6 sm:p-8 rounded-2xl border border-slate-800 bg-slate-900 flex flex-col"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 mb-4">
+                <SpatialCard key={idx} className="reveal-item p-6 sm:p-8 flex flex-col">
+                  <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#E2D9C8] mb-5">
                     <Zap className="w-5 h-5" />
                   </div>
-                  <h3 className="font-display font-bold text-lg text-slate-50 mb-2.5">
+                  <h3 className="font-display font-bold text-lg text-[#F5F4F0] mb-2.5">
                     {item.title}
                   </h3>
-                  <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+                  <p className="text-sm text-zinc-400 leading-relaxed">
                     {item.description}
                   </p>
-                </div>
+                </SpatialCard>
               ))}
             </div>
           </div>
         </section>
 
         {/* ============================ FINAL CTA ============================ */}
-        <section className="atomest-section reveal-section">
+        <section className="atomest-section bg-[#050507] reveal-section">
           <div className="atomest-container">
-            <div className="p-8 sm:p-14 lg:p-20 rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950 relative overflow-hidden text-center shadow-2xl">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(79,70,229,0.14),transparent_100%)] pointer-events-none" />
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24 bg-gradient-to-b from-indigo-500/40 to-transparent pointer-events-none" />
+            <div className="p-8 sm:p-14 lg:p-20 rounded-3xl border border-white/[0.09] bg-gradient-to-b from-[#0C0E15] to-[#050507] relative overflow-hidden text-center shadow-2xl">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(99,102,241,0.14),transparent_100%)] pointer-events-none" />
               <div className="max-w-2xl mx-auto relative z-10 space-y-6">
-                <div className="atomest-eyebrow mx-auto mb-2">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-                  <span className="atomest-eyebrow-text">Start Your Project</span>
-                </div>
-                <h2 className="atomest-section-title text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">
-                  Ready to make your business work smarter?
+                <p className="font-mono text-xs text-zinc-400">Start your project</p>
+                <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F4F0]">
+                  Ready to put your operations on{" "}
+                  <span className="font-serif italic font-normal text-[#E2D9C8]">autopilot</span>?
                 </h2>
-                <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
-                  Tell us about your project or current operational bottlenecks. We will assess your requirements and deliver a clear, transparent proposal.
+                <p className="text-base sm:text-lg text-zinc-400 leading-relaxed">
+                  Tell us about your project or operational bottlenecks. We will assess your stack and deliver a clear, transparent architecture proposal.
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
                   <Link
                     href="/contact?solution=combined"
-                    className="atomest-btn-primary atomest-btn-lg inline-flex items-center gap-2 shadow-lg shadow-indigo-500/25"
+                    className="px-7 py-3.5 rounded-xl bg-[#F5F4F0] text-[#050507] hover:bg-[#E2D9C8] font-display font-bold text-sm inline-flex items-center gap-2 transition-all duration-300 shadow-[0_12px_40px_-10px_rgba(245,244,240,0.3)]"
                   >
                     <span>Book a Discovery Call</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
                     href="/services"
-                    className="atomest-btn-secondary atomest-btn-lg inline-flex items-center gap-2"
+                    className="px-7 py-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.12] text-[#F5F4F0] font-display font-semibold text-sm inline-flex items-center gap-2 transition-all duration-300"
                   >
                     <span>View All Services</span>
-                    <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               </div>

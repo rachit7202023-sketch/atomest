@@ -103,7 +103,7 @@ export function Navbar() {
 
   return (
     <nav
-      className="fixed top-0 inset-x-0 z-[60] bg-slate-950/80 backdrop-blur-[20px] border-b border-slate-800/60"
+      className="fixed top-0 inset-x-0 z-[60] bg-[#050507]/80 backdrop-blur-[20px] border-b border-white/[0.06]"
       role="navigation"
       aria-label="Main navigation"
     >
@@ -112,18 +112,18 @@ export function Navbar() {
         <div className="flex items-center gap-8">
           <Link
             href="/"
-            className="flex items-center gap-2.5 group"
+            className="flex items-center gap-3 group"
             aria-label="Atomest Home"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-blue-600 flex items-center justify-center font-bold text-white text-base shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 rounded-lg bg-[#0E1016] border border-white/[0.14] flex items-center justify-center font-display font-extrabold text-[#F5F4F0] text-sm group-hover:border-white/30 transition-colors">
               A
             </div>
             <div className="flex flex-col leading-none">
-              <span className="font-display font-extrabold text-[1.1rem] tracking-tight text-slate-50">
+              <span className="font-display font-extrabold text-[1.05rem] tracking-tight text-[#F5F4F0]">
                 ATOMEST
               </span>
-              <span className="text-[9px] font-mono text-indigo-400 tracking-wider uppercase font-semibold">
-                AI Automation Studio
+              <span className="text-[10px] font-mono text-zinc-400 tracking-wide">
+                Automation Studio
               </span>
             </div>
           </Link>
@@ -309,13 +309,13 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Right Action: Let's Talk CTA */}
+        {/* Right Action: Studio CTA */}
         <div className="flex items-center gap-3">
           <Link
             href="/contact"
-            className="hidden sm:inline-flex atomest-btn-primary items-center gap-2 text-xs py-2 px-4"
+            className="hidden sm:inline-flex items-center gap-2 text-xs font-display font-bold py-2 px-4 rounded-lg bg-[#F5F4F0] text-[#050507] hover:bg-[#E2D9C8] transition-colors"
           >
-            <span>Let's Talk</span>
+            <span>Start a Project</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
 

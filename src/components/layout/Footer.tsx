@@ -5,26 +5,26 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="relative bg-slate-950 overflow-hidden border-t border-slate-800/60">
+    <footer className="relative bg-[#050507] overflow-hidden border-t border-white/[0.06]">
       {/* Subtle background glow */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute top-0 inset-x-0 h-48 bg-gradient-to-b from-indigo-500/8 to-transparent" />
+        <div className="absolute top-0 inset-x-0 h-48 bg-gradient-to-b from-indigo-500/[0.05] to-transparent" />
       </div>
 
       <div className="atomest-container pt-16 pb-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-12">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-4">
-            <Link href="/" className="flex items-center gap-2.5 group inline-flex" aria-label="Atomest Home">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-blue-600 flex items-center justify-center font-bold text-white text-base shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+            <Link href="/" className="flex items-center gap-3 group inline-flex" aria-label="Atomest Home">
+              <div className="w-8 h-8 rounded-lg bg-[#0E1016] border border-white/[0.14] flex items-center justify-center font-display font-extrabold text-[#F5F4F0] text-sm group-hover:border-white/30 transition-colors">
                 A
               </div>
               <div className="flex flex-col leading-none">
-                <span className="font-display font-extrabold text-xl tracking-tight text-slate-50">
+                <span className="font-display font-extrabold text-xl tracking-tight text-[#F5F4F0]">
                   ATOMEST
                 </span>
-                <span className="text-[9px] font-mono text-indigo-400 uppercase tracking-wider font-semibold">
-                  AI Automation Studio
+                <span className="text-[10px] font-mono text-zinc-400 tracking-wide">
+                  Automation Studio
                 </span>
               </div>
             </Link>

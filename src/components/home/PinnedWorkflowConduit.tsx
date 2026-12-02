@@ -197,17 +197,16 @@ export function PinnedWorkflowConduit() {
       <div className="atomest-container relative z-10">
         {/* Section Header */}
         <div className="max-w-3xl mb-16 text-center mx-auto">
-          <div className="atomest-eyebrow mb-3 inline-flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="atomest-eyebrow-text">Signature Operational Engine</span>
-          </div>
-          <h2 className="atomest-section-title text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 text-balance text-slate-50">
-            One continuous pipeline.{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-indigo-300 to-cyan-400">
-              Zero manual handoffs.
+          <p className="font-mono text-xs text-zinc-400 mb-3">
+            Live Operational Pipeline
+          </p>
+          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] mb-6 text-balance text-[#F5F4F0]">
+            One continuous pipeline,{" "}
+            <span className="font-serif italic font-normal text-[#E2D9C8]">
+              zero manual handoffs.
             </span>
           </h2>
-          <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed">
             Watch a live customer enquiry flow from initial voice trigger to booked appointment and synchronized CRM record in under 60 seconds.
           </p>
         </div>

@@ -229,14 +229,13 @@ export function PinnedCapabilitiesShowcase() {
       <div className="atomest-container relative z-20 pt-8 sm:pt-14 pb-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
           <div>
-            <div className="atomest-eyebrow mb-3 inline-flex items-center gap-2">
-              <Layers className="w-3.5 h-3.5 text-indigo-400" />
-              <span className="atomest-eyebrow-text">Intelligent System Architecture</span>
-            </div>
-            <h2 className="atomest-section-title text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-50 text-balance">
-              Four Connected Nodes.{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-indigo-300 to-cyan-400">
-                Zero Operational Drag.
+            <p className="font-mono text-xs text-zinc-400 mb-3">
+              Core System Architecture
+            </p>
+            <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-[#F5F4F0] text-balance">
+              Four connected nodes,{" "}
+              <span className="font-serif italic font-normal text-[#E2D9C8]">
+                zero operational drag.
               </span>
             </h2>
           </div>
